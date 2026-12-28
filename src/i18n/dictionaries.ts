@@ -47,10 +47,12 @@ function rebuild<T>(value: T, code: string, cache: Record<string, string>): T {
 }
 
 export function getDictionary(code: string): Dictionary {
-  if (code === DEFAULT_LANG) return en;
   const cache = LOCALE_MAPS[code];
-  if (!cache) return IS_DEV ? rebuild(en, code, {}) : en;
-  return rebuild(en, code, cache);
+  const dict = code === DEFAULT_LANG || (!cache && !IS_DEV)
+    ? en
+    : rebuild(en, code, cache ?? {});
+  // The footer also supplies the WebApplication feature list in JSON-LD.
+  return { ...dict, footer: revise(code, dict.footer, 'cutoutFooter') };
 }
 
 function collectStrings(value: unknown, out: Set<string>): void {

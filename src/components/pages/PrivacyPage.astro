@@ -18,7 +18,8 @@ const dict = getDictionary(lang);
 // Converter and optimizer disclosures (revisions.privacy), where this
 // language has them. Untranslated languages keep the earlier policy and date.
 // Vector conversion copy (revisions.privacyVector) on top, where translated.
-const t = revise(lang, revise(lang, dict.pages.privacy, 'privacy'), 'privacyVector');
+const base = revise(lang, revise(lang, dict.pages.privacy, 'privacy'), 'privacyVector');
+const t = revise(lang, base, 'privacyAds');
 
 // One source of truth for the date; rendered in the reader's language.
 const UPDATED = new Date(`${t.updated ?? '2026-06-02'}T00:00:00Z`);
@@ -70,6 +71,11 @@ const prose = '[&_h2]:text-[1.3rem] [&_h2]:font-semibold [&_h2]:text-ink [&_h2]:
 
             <h2>{t.analyticsHeading}</h2>
             <p>{t.analyticsBody}</p>
+            <p>
+              <a href="https://myadcenter.google.com/">Google My Ad Center</a>
+              · <a href="https://policies.google.com/technologies/partner-sites">Google Privacy &amp; Terms</a>
+              · <a href="https://optout.aboutads.info/">AdChoices</a>
+            </p>
 
             <h2>{t.thirdPartyHeading}</h2>
             <p>{t.thirdPartyBody}</p>
