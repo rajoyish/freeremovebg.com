@@ -7,7 +7,7 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import Tool from './Tool.astro';
-import { getDictionary, USE_CASE_LANGS } from '../i18n/dictionaries';
+import { getDictionary, revise, USE_CASE_LANGS } from '../i18n/dictionaries';
 import { DEFAULT_LANG } from '../i18n/config';
 import { localizedSlug, useCaseBasePaths } from '../i18n/slugs';
 import { USE_CASE_SLUGS, type UseCaseSlug } from '../data/useCases';
@@ -20,7 +20,8 @@ interface Props {
 const { slug, lang = DEFAULT_LANG } = Astro.props;
 
 const dict = getDictionary(lang);
-const uc = dict.useCases.items[slug];
+const guides = revise(lang, {}, 'cutoutGuides');
+const uc = { ...dict.useCases.items[slug], ...guides[slug] };
 const t = dict.useCases;
 
 const prefix = lang === DEFAULT_LANG ? '' : `/${lang}`;

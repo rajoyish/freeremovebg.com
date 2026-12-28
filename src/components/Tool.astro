@@ -2,7 +2,7 @@
 // The background-removal tool: model selector, upload zone, progress bar,
 // processed-image grid, and the client-side engine wiring. Extracted from
 // HomePage.astro so use-case landing pages can embed the same tool.
-import { getDictionary } from '../i18n/dictionaries';
+import { getDictionary, revise } from '../i18n/dictionaries';
 import { DEFAULT_LANG } from '../i18n/config';
 import { toolHref } from '../i18n/routes';
 
@@ -13,6 +13,7 @@ interface Props {
 const { lang = DEFAULT_LANG } = Astro.props;
 const dict = getDictionary(lang);
 const t = dict.tool;
+const preview = revise(lang, {}, 'cutoutPreview');
 
 const toolStrings = {
   preparingDetection: t.preparingDetection,
@@ -133,6 +134,17 @@ const toolStrings = {
         </button>
         </div>
       </div>
+      {preview.label && (
+        <label class="preview-setting">
+          {preview.label}
+          <select id="preview-background">
+            <option value="checker">{preview.checker}</option>
+            <option value="white">{preview.white}</option>
+            <option value="black">{preview.black}</option>
+          </select>
+          <span>{preview.note}</span>
+        </label>
+      )}
       <div id="images-container" class="grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]"></div>
     </div>
 
@@ -140,6 +152,27 @@ const toolStrings = {
 </section>
 
 <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<style>
+  .preview-setting {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .preview-setting select {
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.6rem;
+    background: var(--color-canvas);
+  }
+  .preview-setting span { color: var(--color-mute); }
+  #images-container[data-preview="white"] :global([data-compare-area]) { background: white; }
+  #images-container[data-preview="black"] :global([data-compare-area]) { background: black; }
+</style>
 
 <!-- Localized strings for the client-side background-removal tool. -->
 <script is:inline type="application/json" id="tool-i18n" set:html={JSON.stringify(toolStrings)} />
@@ -194,6 +227,12 @@ const toolStrings = {
   const loadingText   = document.getElementById('loading-text')!;
   const imageGrid     = document.getElementById('image-grid')!;
   const imagesContainer = document.getElementById('images-container')!;
+  const preview = document.querySelector<HTMLSelectElement>('#preview-background');
+  if (preview) {
+    const updatePreview = () => { imagesContainer.dataset.preview = preview.value; };
+    preview.addEventListener('change', updatePreview);
+    updatePreview();
+  }
   const downloadAllBtn  = document.getElementById('download-all-btn')!;
   const modelHint       = document.getElementById('model-hint')!;
 

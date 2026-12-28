@@ -123,7 +123,7 @@ export class CardsView {
         </div>
         <p class="m-0 text-[11px] text-mute font-mono">
           <span class="inline-block w-[7px] h-[7px] rounded-full bg-link mr-[5px] align-middle"></span>
-          ${modelLabel}
+          ${modelLabel} <span data-dimensions></span>
         </p>
       </div>
       <div class="grid grid-cols-2 border-t border-canvas-soft-2">
@@ -137,6 +137,13 @@ export class CardsView {
         </a>
       </div>
     `;
+    const output = card.querySelector<HTMLImageElement>('img[slot="second"]')!;
+    const showDimensions = () => {
+      card.querySelector('[data-dimensions]')!.textContent = `· ${output.naturalWidth} × ${output.naturalHeight} px`;
+    };
+    if (output.naturalWidth) showDimensions();
+    else output.addEventListener('load', showDimensions, { once: true });
+
     this.els.imagesContainer.appendChild(card);
     this.els.imageGrid.classList.remove('hidden');
 

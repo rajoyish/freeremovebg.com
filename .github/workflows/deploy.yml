@@ -45,9 +45,12 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          # Public AdSense client id (not a secret: it ships in every page).
+          # Public client ID on eligible pages.
           # Turns on the loader script + google-adsense-account meta tag.
           PUBLIC_ADSENSE_CLIENT: ca-pub-5824857333498839
+
+      - name: Verify AdSense output
+        run: node scripts/verify-adsense.mjs
 
       - name: Deploy to Cloudflare Workers
         id: deploy

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { SITE, LANGUAGES, DEFAULT_LANG, LANG_BY_CODE, hreflangOf, ogLocaleOf } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
+import { supportsAds } from '../lib/adsense';
 import AdSense from '../components/AdSense.astro';
 import { buildGraph, type AppSchema, type FaqItem, type PageType } from '../lib/jsonld';
 
@@ -173,7 +174,7 @@ const jsonLd = buildGraph({
 
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-		<AdSense />
+		{!noindex && app !== null && supportsAds(lang) && <AdSense />}
 
 		<script is:inline>
 			window.dataLayer = window.dataLayer || [];
